@@ -1,0 +1,20 @@
+# Las cinco categorías del detector. El orden define el índice de clase (0-4)
+# en las anotaciones YOLO. "coco_id" es la clase equivalente del modelo
+# preentrenado en COCO; se usa para la pre-anotación y para comparar el modelo
+# adaptado contra el modelo original.
+categorias:
+  - clave: taza
+    nombre: Taza
+    coco_id: 41      # cup
+  - clave: botella
+    nombre: Botella
+    coco_id: 39      # bottle
+  - clave: raton
+    nombre: Ratón
+    coco_id: 64      # mouse
+  - clave: teclado
+    nombre: Teclado
+    coco_id: 66      # keyboard
+  - clave: celular
+    nombre: Teléfono celular
+    coco_id: 67      # cell phone

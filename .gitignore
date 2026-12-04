@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# Fotos originales sin procesar (pueden contener EXIF/GPS); se versiona el dataset procesado
+datos/originales/
+# Ejecuciones de entrenamiento intermedias de Ultralytics
+runs/
+# LaTeX
+docs/reporte/*.aux
+docs/reporte/*.log
+docs/reporte/*.out
+docs/reporte/*.toc

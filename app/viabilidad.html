@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Prueba de viabilidad RA</title>
+  <style>
+    :root { --fondo: #101418; --texto: #f2f2f0; --tenue: #a9b0b6; --ok: #2fb36d; --error: #e5533d; --aviso: #e7a72e; --azul: #3987e5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--fondo); color: var(--texto); }
+    main { padding: 16px; max-width: 640px; margin: 0 auto; }
+    h1 { font-size: 1.25rem; margin: 0 0 4px; }
+    p { color: var(--tenue); line-height: 1.45; }
+    ul#requisitos { list-style: none; padding: 0; }
+    ul#requisitos li { padding: 8px 10px; margin: 4px 0; border-radius: 6px; background: #1b2128; display: flex; justify-content: space-between; gap: 8px; }
+    .ok { color: var(--ok); } .error { color: var(--error); } .aviso { color: var(--aviso); }
+    button { font: inherit; padding: 12px 16px; border-radius: 8px; border: 0; background: var(--azul); color: white; width: 100%; margin: 6px 0; }
+    button:disabled { opacity: .45; }
+    button.secundario { background: #2a323b; }
+    #overlay { position: fixed; inset: 0; pointer-events: none; display: none; }
+    #overlay .barra { pointer-events: auto; position: absolute; left: 8px; right: 8px; bottom: 12px; display: flex; gap: 6px; }
+    #overlay .barra button { margin: 0; padding: 10px; font-size: .9rem; }
+    #estado { position: absolute; top: 8px; left: 8px; right: 8px; background: rgba(0,0,0,.6); padding: 8px 10px; border-radius: 6px; font-size: .85rem; line-height: 1.4; }
+    pre#bitacora { background: #0b0e11; padding: 8px; border-radius: 6px; font-size: .75rem; max-height: 240px; overflow: auto; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Prueba de viabilidad de realidad aumentada</h1>
+  <p>Verifica que el teléfono soporte seguimiento espacial, detección de superficies, anclajes y acceso a la cámara dentro de WebXR. Coloca paneles virtuales genéricos tocando una superficie detectada y camina alrededor para comprobar que permanecen en su lugar.</p>
+  <ul id="requisitos"></ul>
+  <button id="iniciar" disabled>Iniciar sesión de RA</button>
+  <button id="descargar" class="secundario">Descargar bitácora (JSON)</button>
+  <pre id="bitacora"></pre>
+</main>
+
+<div id="overlay">
+  <div id="estado">Buscando superficies…</div>
+  <div class="barra">
+    <button id="eliminar" class="secundario">Eliminar último</button>
+    <button id="limpiar" class="secundario">Eliminar todos</button>
+    <button id="salir">Salir</button>
+  </div>
+</div>
+
+<script type="module" src="js/viabilidad.js"></script>
+</body>
+</html>
