@@ -1,0 +1,52 @@
+{
+  "taza": {
+    "nombre": "Taza",
+    "descripcion": "Recipiente pequeño de forma cilíndrica con un asa lateral que permite sostenerlo sin quemarse. Suele fabricarse de cerámica, porcelana, vidrio o metal esmaltado. Su pared gruesa conserva el calor de la bebida durante más tiempo y su base plana le da estabilidad sobre la mesa o el escritorio.",
+    "funcion": "Contener y servir bebidas, principalmente calientes como café, té o chocolate.",
+    "caracteristicas": [
+      "Asa lateral que aísla la mano del calor del contenido",
+      "Capacidad típica de 250 a 350 ml",
+      "Materiales cerámicos que retienen la temperatura"
+    ]
+  },
+  "botella": {
+    "nombre": "Botella",
+    "descripcion": "Recipiente de cuello estrecho y boca reducida que se cierra con tapa o tapón para transportar líquidos sin derramarlos. Se fabrica en plástico PET, vidrio, aluminio o acero inoxidable. Las botellas reutilizables reducen los residuos plásticos, y las de doble pared pueden mantener la temperatura del líquido durante horas.",
+    "funcion": "Almacenar y transportar líquidos de forma hermética.",
+    "caracteristicas": [
+      "Cuello estrecho que facilita servir y beber sin derrames",
+      "Tapa o tapón que la cierra herméticamente",
+      "Capacidad habitual de 0.5 a 1 litro en uso personal"
+    ]
+  },
+  "raton": {
+    "nombre": "Ratón",
+    "descripcion": "Dispositivo apuntador que traduce el movimiento de la mano sobre una superficie en desplazamientos del cursor en la pantalla. Los modelos modernos usan un sensor óptico o láser y se conectan por cable USB, receptor inalámbrico o Bluetooth. Incluye botones para hacer clic y una rueda para desplazar documentos y páginas.",
+    "funcion": "Señalar, seleccionar y manipular elementos de la interfaz gráfica de una computadora.",
+    "caracteristicas": [
+      "Sensor óptico que mide el desplazamiento sobre la superficie",
+      "Botones izquierdo, derecho y rueda de desplazamiento",
+      "Conexión por cable USB, receptor inalámbrico o Bluetooth"
+    ]
+  },
+  "teclado": {
+    "nombre": "Teclado",
+    "descripcion": "Periférico de entrada formado por un conjunto de teclas que envían a la computadora un código por cada pulsación. La distribución más común en español es QWERTY e incluye teclas alfanuméricas, de función, de navegación y, en muchos modelos, un bloque numérico. Puede ser de membrana o mecánico, con cable o inalámbrico.",
+    "funcion": "Introducir texto, números y comandos en una computadora.",
+    "caracteristicas": [
+      "Distribución QWERTY con teclas de función y navegación",
+      "Mecanismo de membrana o de interruptores mecánicos",
+      "Conexión por USB, receptor inalámbrico o Bluetooth"
+    ]
+  },
+  "celular": {
+    "nombre": "Teléfono celular",
+    "descripcion": "Dispositivo móvil que se comunica mediante redes de telefonía celular y, en su versión inteligente, funciona como una computadora de bolsillo. Integra pantalla táctil, cámaras, sensores de movimiento, GPS y batería recargable. Permite llamadas, mensajería, navegación por internet y aplicaciones, como esta misma experiencia de realidad aumentada.",
+    "funcion": "Comunicarse a distancia y ejecutar aplicaciones móviles.",
+    "caracteristicas": [
+      "Pantalla táctil como principal medio de interacción",
+      "Cámaras y sensores (acelerómetro, giroscopio, GPS)",
+      "Conectividad celular, Wi-Fi y Bluetooth"
+    ]
+  }
+}

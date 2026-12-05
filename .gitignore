@@ -11,3 +11,9 @@ docs/reporte/*.aux
 docs/reporte/*.log
 docs/reporte/*.out
 docs/reporte/*.toc
+# Descargas y dataset de ejemplo (COCO) usados solo para probar la cadena
+datos/cache/
+datos_ejemplo/
+# Pesos preentrenados descargados por Ultralytics
+*.pt
+!modelos/*.pt

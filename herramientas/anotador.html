@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Anotador de cuadros</title>
+<style>
+  :root { --fondo: #14181d; --panel: #1d232a; --texto: #eceae4; --tenue: #9aa3ab; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: var(--fondo); color: var(--texto); display: grid; grid-template-columns: 1fr 300px; height: 100vh; }
+  #zona { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  canvas { cursor: crosshair; }
+  aside { background: var(--panel); padding: 14px; overflow: auto; font-size: 14px; line-height: 1.45; }
+  h2 { font-size: 15px; margin: 14px 0 6px; }
+  .clase { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; cursor: pointer; }
+  .clase.activa { background: #2c3540; outline: 1px solid #4a5868; }
+  .muestra { width: 14px; height: 14px; border-radius: 3px; }
+  kbd { background: #2c3540; border-radius: 4px; padding: 1px 5px; font-size: 12px; }
+  button { font: inherit; width: 100%; padding: 9px; margin: 4px 0; border: 0; border-radius: 6px; background: #2f6fd1; color: #fff; cursor: pointer; }
+  button.sec { background: #2c3540; }
+  #info { color: var(--tenue); }
+  .estado-revisado { color: #3cbf7a; } .estado-preanotado { color: #e7a72e; } .estado-sin_anotar { color: #e5533d; }
+  label { display: flex; gap: 6px; align-items: center; color: var(--tenue); }
+</style>
+</head>
+<body>
+<div id="zona"><canvas id="lienzo"></canvas></div>
+<aside>
+  <div id="info">Cargando…</div>
+  <h2>Clase activa</h2>
+  <div id="clases"></div>
+  <button id="guardar">Guardar como revisada y siguiente <kbd>Enter</kbd></button>
+  <button class="sec" id="anterior">Anterior <kbd>←</kbd></button>
+  <button class="sec" id="siguiente">Siguiente sin guardar <kbd>→</kbd></button>
+  <label><input type="checkbox" id="solo" checked> Saltar imágenes ya revisadas</label>
+  <h2>Controles</h2>
+  <div id="ayuda" style="color:var(--tenue)">
+    Arrastra sobre un área vacía para dibujar un cuadro de la clase activa.<br>
+    Clic en un cuadro para seleccionarlo; arrástralo para moverlo o tira de una esquina para redimensionarlo.<br>
+    <kbd>1</kbd>–<kbd>5</kbd> cambian la clase activa (y la del cuadro seleccionado).<br>
+    <kbd>Supr</kbd> elimina el cuadro seleccionado.
+  </div>
+</aside>
+<script>
+const COLORES = ['#e5533d', '#2a78d6', '#1baf7a', '#eda100', '#b05cd6'];
+const lienzo = document.getElementById('lienzo');
+const ctx = lienzo.getContext('2d');
+let categorias = [], imagenes = [], indice = 0, img = new Image(), cajas = [], escala = 1;
+let claseActiva = 0, seleccion = -1, arrastre = null;
+
+async function iniciar() {
+  const r = await (await fetch('/api/lista')).json();
+  categorias = r.categorias; imagenes = r.imagenes;
+  document.getElementById('clases').innerHTML = categorias.map((c, i) =>
+    `<div class="clase" data-i="${i}"><span class="muestra" style="background:${COLORES[i]}"></span>${i + 1}. ${c.nombre}</div>`).join('');
+  document.querySelectorAll('.clase').forEach(el => el.onclick = () => cambiarClase(+el.dataset.i));
+  cambiarClase(0);
+  const primera = imagenes.findIndex(i => i.estado !== 'revisado');
+  cargar(primera >= 0 ? primera : 0);
+}
+
+async function cargar(i) {
+  indice = (i + imagenes.length) % imagenes.length;
+  const a = await (await fetch(`/api/anotaciones/${indice}`)).json();
+  cajas = a.cajas.map(([c, cx, cy, w, h]) => ({ c, x: cx - w / 2, y: cy - h / 2, w, h }));
+  seleccion = -1;
+  img = new Image();
+  img.onload = () => { ajustar(); dibujar(); };
+  img.src = `/api/imagen/${indice}`;
+  actualizarInfo();
+}
+
+function actualizarInfo() {
+  const m = imagenes[indice];
+  const revisadas = imagenes.filter(i => i.estado === 'revisado').length;
+  document.getElementById('info').innerHTML =
+    `<b>${m.imagen}</b><br>${m.conjunto} / ${m.sesion}<br>` +
+    `Estado: <span class="estado-${m.estado}">${m.estado}</span><br>` +
+    `Imagen ${indice + 1} de ${imagenes.length} · revisadas ${revisadas}`;
+}
+
+function ajustar() {
+  const zona = document.getElementById('zona');
+  escala = Math.min((zona.clientWidth - 20) / img.width, (zona.clientHeight - 20) / img.height);
+  lienzo.width = img.width * escala; lienzo.height = img.height * escala;
+}
+
+function dibujar() {
+  ctx.drawImage(img, 0, 0, lienzo.width, lienzo.height);
+  cajas.forEach((b, i) => {
+    const [x, y, w, h] = [b.x * lienzo.width, b.y * lienzo.height, b.w * lienzo.width, b.h * lienzo.height];
+    ctx.lineWidth = i === seleccion ? 3 : 2;
+    ctx.strokeStyle = COLORES[b.c];
+    ctx.strokeRect(x, y, w, h);
+    ctx.fillStyle = COLORES[b.c];
+    const txt = categorias[b.c].clave;
+    ctx.font = '13px system-ui';
+    ctx.fillRect(x, y - 18, ctx.measureText(txt).width + 8, 18);
+    ctx.fillStyle = '#fff'; ctx.fillText(txt, x + 4, y - 5);
+    if (i === seleccion) {
+      ctx.fillStyle = '#fff';
+      for (const [px, py] of esquinas(b)) ctx.fillRect(px * lienzo.width - 4, py * lienzo.height - 4, 8, 8);
+    }
+  });
+}
+
+const esquinas = (b) => [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]];
+const punto = (e) => { const r = lienzo.getBoundingClientRect(); return { x: (e.clientX - r.left) / lienzo.width, y: (e.clientY - r.top) / lienzo.height }; };
+
+lienzo.onmousedown = (e) => {
+  const p = punto(e);
+  const tol = 8 / lienzo.width;
+  if (seleccion >= 0) {
+    const k = esquinas(cajas[seleccion]).findIndex(([x, y]) => Math.abs(x - p.x) < tol && Math.abs(y - p.y) < tol * lienzo.width / lienzo.height);
+    if (k >= 0) { arrastre = { tipo: 'esquina', k }; return; }
+  }
+  const i = cajas.findIndex(b => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
+  if (i >= 0) { seleccion = i; arrastre = { tipo: 'mover', dx: p.x - cajas[i].x, dy: p.y - cajas[i].y }; }
+  else { cajas.push({ c: claseActiva, x: p.x, y: p.y, w: 0, h: 0 }); seleccion = cajas.length - 1; arrastre = { tipo: 'nuevo', x0: p.x, y0: p.y }; }
+  dibujar();
+};
+window.onmousemove = (e) => {
+  if (!arrastre || seleccion < 0) return;
+  const p = punto(e), b = cajas[seleccion];
+  const lim = (v) => Math.min(Math.max(v, 0), 1);
+  if (arrastre.tipo === 'mover') { b.x = lim(p.x - arrastre.dx); b.y = lim(p.y - arrastre.dy); }
+  else if (arrastre.tipo === 'nuevo') { b.x = Math.min(arrastre.x0, lim(p.x)); b.y = Math.min(arrastre.y0, lim(p.y)); b.w = Math.abs(lim(p.x) - arrastre.x0); b.h = Math.abs(lim(p.y) - arrastre.y0); }
+  else {
+    const [ox, oy] = esquinas(b)[3 - arrastre.k];  // esquina opuesta fija
+    b.x = Math.min(ox, lim(p.x)); b.y = Math.min(oy, lim(p.y)); b.w = Math.abs(lim(p.x) - ox); b.h = Math.abs(lim(p.y) - oy);
+    arrastre.k = (p.x < ox ? 0 : 1) + (p.y < oy ? 0 : 2);
+  }
+  dibujar();
+};
+window.onmouseup = () => {
+  if (arrastre && seleccion >= 0 && (cajas[seleccion].w < 0.005 || cajas[seleccion].h < 0.005)) { cajas.splice(seleccion, 1); seleccion = -1; }
+  arrastre = null; dibujar();
+};
+
+function cambiarClase(i) {
+  claseActiva = i;
+  document.querySelectorAll('.clase').forEach(el => el.classList.toggle('activa', +el.dataset.i === i));
+  if (seleccion >= 0) { cajas[seleccion].c = i; dibujar(); }
+}
+
+async function guardar() {
+  const cuerpo = { cajas: cajas.map(b => [b.c, b.x + b.w / 2, b.y + b.h / 2, b.w, b.h]) };
+  await fetch(`/api/anotaciones/${indice}`, { method: 'POST', body: JSON.stringify(cuerpo) });
+  imagenes[indice].estado = 'revisado';
+  siguiente();
+}
+
+function siguiente() {
+  const solo = document.getElementById('solo').checked;
+  for (let k = 1; k <= imagenes.length; k++) {
+    const j = (indice + k) % imagenes.length;
+    if (!solo || imagenes[j].estado !== 'revisado') return cargar(j);
+  }
+  alert('Todas las imágenes están revisadas.');
+}
+
+document.getElementById('guardar').onclick = guardar;
+document.getElementById('siguiente').onclick = siguiente;
+document.getElementById('anterior').onclick = () => cargar(indice - 1);
+window.onkeydown = (e) => {
+  if (e.key >= '1' && e.key <= String(categorias.length)) cambiarClase(+e.key - 1);
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && seleccion >= 0) { cajas.splice(seleccion, 1); seleccion = -1; dibujar(); }
+  else if (e.key === 'Enter') guardar();
+  else if (e.key === 'ArrowRight') siguiente();
+  else if (e.key === 'ArrowLeft') cargar(indice - 1);
+};
+window.onresize = () => { if (img.complete) { ajustar(); dibujar(); } };
+iniciar();
+</script>
+</body>
+</html>
