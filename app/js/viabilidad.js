@@ -91,25 +91,29 @@ let enlaceGL = null;
 let fps = { cuadros: 0, desde: performance.now(), valor: 0 };
 
 async function iniciar() {
+  // Todas las funciones se piden como opcionales para diagnosticar cuáles
+  // concede el dispositivo; después se verifica que estén las indispensables.
   sesion = await navigator.xr.requestSession('immersive-ar', {
-    requiredFeatures: ['hit-test', 'anchors', 'local'],
-    optionalFeatures: ['dom-overlay', 'camera-access'],
+    requiredFeatures: [],
+    optionalFeatures: ['local', 'hit-test', 'anchors', 'dom-overlay', 'camera-access', 'plane-detection'],
     domOverlay: { root: $('overlay') },
   });
   const habilitadas = sesion.enabledFeatures ? [...sesion.enabledFeatures] : [];
   registrar('sesion_iniciada', { caracteristicas: habilitadas });
-  marcar('Hit-test (superficies)', 'ok');
-  marcar('Anclajes espaciales', 'ok');
-  marcar('Overlay DOM', habilitadas.includes('dom-overlay') ? 'ok' : 'aviso',
-    habilitadas.includes('dom-overlay') ? '' : 'no disponible');
-  marcar('Acceso a la cámara', habilitadas.includes('camera-access') ? 'ok' : 'error',
-    habilitadas.includes('camera-access') ? '' : 'necesario para detectar objetos en RA');
+  const tiene = (f) => habilitadas.includes(f);
+  marcar('Hit-test (superficies)', tiene('hit-test') ? 'ok' : 'error', tiene('hit-test') ? '' : 'no concedido');
+  marcar('Anclajes espaciales', tiene('anchors') ? 'ok' : 'error', tiene('anchors') ? '' : 'no concedido');
+  marcar('Detección de planos', tiene('plane-detection') ? 'ok' : 'aviso', tiene('plane-detection') ? '' : 'opcional');
+  marcar('Overlay DOM', tiene('dom-overlay') ? 'ok' : 'aviso', tiene('dom-overlay') ? '' : 'no disponible');
+  marcar('Acceso a la cámara', tiene('camera-access') ? 'ok' : 'error',
+    tiene('camera-access') ? '' : 'necesario para detectar objetos en RA');
+  $('caracteristicas').textContent = `Funciones concedidas: ${habilitadas.join(', ') || '(ninguna)'}`;
 
   $('overlay').style.display = 'block';
   await renderer.xr.setSession(sesion);
   const espacioVisor = await sesion.requestReferenceSpace('viewer');
-  fuenteHitTest = await sesion.requestHitTestSource({ space: espacioVisor });
-  enlaceGL = new XRWebGLBinding(sesion, renderer.getContext());
+  if (tiene('hit-test')) fuenteHitTest = await sesion.requestHitTestSource({ space: espacioVisor });
+  if (tiene('camera-access')) enlaceGL = new XRWebGLBinding(sesion, renderer.getContext());
 
   // Los toques sobre los botones del overlay no deben crear anclajes.
   $('overlay').querySelector('.barra').addEventListener('beforexrselect', (e) => e.preventDefault());
@@ -131,6 +135,7 @@ async function colocarAnclaje() {
   }
   const inicio = performance.now();
   try {
+    if (!ultimoHit.createAnchor) throw new Error('anclajes no disponibles');
     const anchor = await ultimoHit.createAnchor();
     const objeto = crearPanel(++numeroAnclaje);
     scene.add(objeto);
@@ -150,7 +155,7 @@ function eliminar(entrada) {
 function leerCamara(frame, vista) {
   // Lectura de un fotograma de la cámara (una vez por segundo) para confirmar
   // que el detector podrá recibir imágenes durante la sesión de RA.
-  if (!vista.camera || performance.now() - ultimaLecturaCamara < 1000) return;
+  if (!enlaceGL || !vista.camera || performance.now() - ultimaLecturaCamara < 1000) return;
   ultimaLecturaCamara = performance.now();
   const gl = renderer.getContext();
   const textura = enlaceGL.getCameraImage(vista.camera);
