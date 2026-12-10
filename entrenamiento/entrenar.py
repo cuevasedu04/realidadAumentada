@@ -39,6 +39,8 @@ def main():
     ap.add_argument("--congelar", type=int, default=0, help="número de capas iniciales congeladas")
     ap.add_argument("--fraccion", type=float, default=1.0, help="fracción del entrenamiento (pruebas rápidas)")
     ap.add_argument("--semilla", type=int, default=42)
+    ap.add_argument("--reanudar", action="store_true",
+                    help="continúa un entrenamiento interrumpido desde runs/<nombre>/weights/last.pt")
     args = ap.parse_args()
 
     dataset = args.datos / "dataset" / "dataset.yaml"
@@ -59,7 +61,10 @@ def main():
         project=str(RAIZ / "runs"), name=args.nombre, exist_ok=True, plots=True, verbose=False,
     )
     inicio = time.time()
-    modelo.train(**hiper)
+    if args.reanudar:
+        YOLO(str(RAIZ / "runs" / args.nombre / "weights" / "last.pt")).train(resume=True)
+    else:
+        modelo.train(**hiper)
     duracion = time.time() - inicio
 
     run = RAIZ / "runs" / args.nombre

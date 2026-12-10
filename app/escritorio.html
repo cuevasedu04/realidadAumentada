@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detector sin RA</title>
+  <style>
+    :root { --fondo: #101418; --texto: #f2f2f0; --tenue: #a9b0b6; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--fondo); color: var(--texto); }
+    main { max-width: 900px; margin: 0 auto; padding: 16px; }
+    p { color: var(--tenue); }
+    .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+    button, input { font: inherit; }
+    button { padding: 9px 14px; border: 0; border-radius: 8px; background: #2a78d6; color: #fff; }
+    #vista { position: relative; max-width: 100%; }
+    #vista canvas { width: 100%; display: block; border-radius: 8px; }
+    #ficha { background: #1b2128; border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+    video { display: none; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Detector sin realidad aumentada</h1>
+  <p>Prueba el mismo modelo y la misma ficha que usa la app de RA, con la webcam o con una imagen. Haz clic en un cuadro para seleccionarlo.</p>
+  <div class="fila">
+    <button id="camara">Usar webcam</button>
+    <input id="archivo" type="file" accept="image/*">
+    <span id="estado">Cargando modelo…</span>
+  </div>
+  <div id="vista"><canvas id="lienzo"></canvas></div>
+  <div id="ficha" hidden></div>
+  <video id="video" playsinline muted></video>
+</main>
+<script type="module">
+import { Detector } from './js/detector.js';
+const COLORES = ['#e5533d', '#2a78d6', '#1baf7a', '#eda100', '#b05cd6'];
+const $ = (id) => document.getElementById(id);
+const lienzo = $('lienzo'), ctx = lienzo.getContext('2d');
+const detector = await Detector.cargar();
+const catalogo = await (await fetch('catalogo.json')).json();
+let fuente = null, detecciones = [], seleccionada = null;
+$('estado').textContent = `Modelo listo (${detector.meta.tamano_mb} MB).`;
+
+function dibujar() {
+  if (!fuente) return;
+  lienzo.width = fuente.videoWidth || fuente.naturalWidth;
+  lienzo.height = fuente.videoHeight || fuente.naturalHeight;
+  ctx.drawImage(fuente, 0, 0);
+  ctx.font = `${Math.max(14, lienzo.width / 45)}px system-ui`;
+  for (const d of detecciones) {
+    const { x, y, w, h } = d.caja, W = lienzo.width, H = lienzo.height;
+    ctx.lineWidth = d === seleccionada ? 6 : 3;
+    ctx.strokeStyle = COLORES[d.clase];
+    ctx.strokeRect(x * W, y * H, w * W, h * H);
+    const t = `${d.nombre} ${(d.confianza * 100).toFixed(0)} %`;
+    ctx.fillStyle = COLORES[d.clase];
+    ctx.fillRect(x * W, y * H - 26, ctx.measureText(t).width + 10, 26);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(t, x * W + 5, y * H - 7);
+  }
+}
+
+async function analizar() {
+  const w = fuente.videoWidth || fuente.naturalWidth, h = fuente.videoHeight || fuente.naturalHeight;
+  const r = await detector.detectar(fuente, w, h);
+  detecciones = r.detecciones;
+  $('estado').textContent = `${detecciones.length} objeto(s) · inferencia ${r.ms.toFixed(0)} ms`;
+  window.ultimoResultado = { ms: r.ms, detecciones: detecciones.map((d) => ({ clave: d.clave, confianza: +d.confianza.toFixed(3), caja: d.caja })) };
+  dibujar();
+  return r;
+}
+window.analizarUrl = async (url) => {  // usado por las pruebas automáticas
+  const img = new Image(); img.src = url; await img.decode(); fuente = img; return analizar().then(() => window.ultimoResultado);
+};
+
+$('archivo').addEventListener('change', async (e) => {
+  const img = new Image(); img.src = URL.createObjectURL(e.target.files[0]); await img.decode();
+  fuente = img; seleccionada = null; await analizar();
+});
+$('camara').addEventListener('click', async () => {
+  const video = $('video');
+  video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+  await video.play(); fuente = video;
+  (async function ciclo() { await analizar(); requestAnimationFrame(ciclo); })();
+});
+lienzo.addEventListener('click', (e) => {
+  const r = lienzo.getBoundingClientRect();
+  const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+  seleccionada = detecciones.find((d) => u >= d.caja.x && u <= d.caja.x + d.caja.w && v >= d.caja.y && v <= d.caja.y + d.caja.h) || null;
+  const f = seleccionada && catalogo[seleccionada.clave];
+  $('ficha').hidden = !f;
+  if (f) $('ficha').innerHTML = `<h2>${f.nombre}</h2><p><b>Función:</b> ${f.funcion}</p><ul>${f.caracteristicas.map((c) => `<li>${c}</li>`).join('')}</ul><p>${f.descripcion}</p>`;
+  dibujar();
+});
+</script>
+</body>
+</html>

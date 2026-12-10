@@ -178,8 +178,9 @@ def main():
     # 2) Modelo original: etiquetas de prueba traducidas a índices COCO.
     tmp = salida / "_prueba_coco"
     (tmp / "labels" / "test").mkdir(parents=True)
-    (tmp / "images").mkdir(parents=True)
-    (tmp / "images" / "test").symlink_to((dataset / "images" / "test").resolve())
+    # Copia (no enlace simbólico): Ultralytics resuelve los enlaces y buscaría las
+    # etiquetas originales de 5 clases en lugar de las traducidas a índices COCO.
+    shutil.copytree(dataset / "images" / "test", tmp / "images" / "test")
     for lbl in (dataset / "labels" / "test").glob("*.txt"):
         cajas = leer_etiquetas(lbl)
         (tmp / "labels" / "test" / lbl.name).write_text(

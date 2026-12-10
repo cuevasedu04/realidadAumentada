@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Objetos en RA</title>
+  <style>
+    :root { --fondo: #101418; --texto: #f2f2f0; --tenue: #a9b0b6; --azul: #2a78d6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--fondo); color: var(--texto); }
+    #inicio { padding: 16px; max-width: 640px; margin: 0 auto; }
+    h1 { font-size: 1.3rem; margin: 8px 0; }
+    p, li { color: var(--tenue); line-height: 1.45; }
+    button { font: inherit; padding: 11px 14px; border-radius: 8px; border: 0; background: var(--azul); color: #fff; }
+    button:disabled { opacity: .4; }
+    button.sec { background: rgba(40, 48, 58, .92); }
+    #inicio button { width: 100%; margin: 6px 0; }
+    #overlay { position: fixed; inset: 0; }
+    #detecciones { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+    #arriba { position: absolute; top: 8px; left: 8px; right: 8px; display: grid; gap: 6px; pointer-events: none; }
+    #metricas { font-size: .78rem; background: rgba(0,0,0,.55); padding: 5px 8px; border-radius: 6px; justify-self: start; }
+    .aviso { font-size: .88rem; padding: 8px 10px; border-radius: 6px; background: rgba(0,0,0,.7); }
+    .aviso.aviso { border-left: 4px solid #eda100; } .aviso.error { border-left: 4px solid #e5533d; } .aviso.info { border-left: 4px solid var(--azul); }
+    #controles { position: absolute; left: 8px; right: 8px; bottom: 10px; display: grid; gap: 6px; }
+    #ficha { background: rgba(16,20,24,.92); border-radius: 10px; padding: 10px 12px; max-height: 34vh; overflow: auto; }
+    #ficha h2 { margin: 0; font-size: 1.1rem; } #ficha small { color: var(--tenue); }
+    #ficha p { margin: 6px 0 0; font-size: .85rem; }
+    .fila { display: flex; gap: 6px; } .fila button { flex: 1; padding: 10px 6px; font-size: .88rem; }
+    details { background: rgba(16,20,24,.85); border-radius: 8px; padding: 6px 10px; font-size: .85rem; }
+    details label { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+    input[type=range] { flex: 1; }
+  </style>
+</head>
+<body>
+<section id="inicio">
+  <h1>Reconocimiento de objetos en realidad aumentada</h1>
+  <p>Apunta la cámara a una <b>taza, botella, ratón, teclado o celular</b>. El modelo se ejecuta en este teléfono, sin enviar imágenes a ningún servidor. Toca un objeto reconocido para ver su ficha y colocar un panel informativo anclado al entorno; después muévete alrededor para comprobar que el panel permanece en su lugar.</p>
+  <p id="estadoCarga">Cargando el modelo…</p>
+  <button id="iniciar" disabled>Iniciar cámara y reconocimiento</button>
+  <button id="descargar" class="sec">Descargar bitácora de la prueba (JSON)</button>
+  <p><a href="escritorio.html" style="color:#86b6ef">Modo de prueba sin RA (webcam o imagen)</a> · <a href="viabilidad.html" style="color:#86b6ef">Prueba de viabilidad</a></p>
+</section>
+
+<div id="overlay" hidden>
+  <canvas id="detecciones"></canvas>
+  <div id="arriba">
+    <div id="metricas">Iniciando…</div>
+    <div id="aviso" class="aviso info" hidden></div>
+  </div>
+  <div id="controles">
+    <div id="ficha" hidden>
+      <h2 id="fichaNombre"></h2><small id="fichaConfianza"></small>
+      <p id="fichaDescripcion"></p>
+    </div>
+    <div class="fila">
+      <button id="colocar" disabled>Colocar panel</button>
+      <button id="reemplazar" class="sec">Reemplazar</button>
+      <button id="eliminar" class="sec" disabled>Eliminar</button>
+    </div>
+    <button id="colocarAqui" hidden>Colocar en la retícula</button>
+    <details>
+      <summary>Ajustes y pruebas</summary>
+      <label>Umbral <input id="umbral" type="range" min="0.2" max="0.9" step="0.05"> <span id="valorUmbral"></span></label>
+      <label><input id="verMiniatura" type="checkbox"> Ver la imagen que recibe el detector</label>
+      <label><input id="voltear" type="checkbox"> Imagen invertida (corregir orientación)</label>
+      <div class="fila"><button id="descargar2" class="sec">Descargar bitácora</button><button id="salir" class="sec">Salir de RA</button></div>
+    </details>
+  </div>
+</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

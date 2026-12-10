@@ -17,3 +17,4 @@ datos_ejemplo/
 # Pesos preentrenados descargados por Ultralytics
 *.pt
 !modelos/*.pt
+modelos/*.onnx

@@ -1,0 +1,11 @@
+modelo,clase,precision,recall,map50,map50_95
+adaptado,taza,0.3024,0.3171,0.3241,0.1968
+adaptado,botella,0.4797,0.3611,0.3491,0.1913
+adaptado,raton,0.4494,0.4706,0.4929,0.2845
+adaptado,teclado,0.497,0.5385,0.4093,0.2312
+adaptado,celular,0.333,0.3478,0.2504,0.148
+original,taza,0.5214,0.4634,0.5284,0.4204
+original,botella,0.6967,0.5745,0.6558,0.4404
+original,raton,0.7177,0.5882,0.7506,0.5561
+original,teclado,0.7112,0.474,0.596,0.4343
+original,celular,0.6955,0.4972,0.5488,0.4306

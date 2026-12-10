@@ -1,0 +1,31 @@
+{
+  "clases": [
+    {
+      "clave": "taza",
+      "nombre": "Taza"
+    },
+    {
+      "clave": "botella",
+      "nombre": "Botella"
+    },
+    {
+      "clave": "raton",
+      "nombre": "Ratón"
+    },
+    {
+      "clave": "teclado",
+      "nombre": "Teclado"
+    },
+    {
+      "clave": "celular",
+      "nombre": "Teléfono celular"
+    }
+  ],
+  "imgsz": 416,
+  "umbral_confianza": 0.4,
+  "umbral_iou": 0.45,
+  "formato_salida": "[1, 4 + nc, N]: cx, cy, w, h en píxeles de la entrada + puntuación por clase",
+  "origen": "adaptado.pt",
+  "exportado": "2026-12-09T19:47:54",
+  "tamano_mb": 10.57
+}
